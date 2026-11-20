@@ -1,0 +1,81 @@
+asyncapi: '3.1.0'
+info: 
+  title: Beauty Bliss AsyncAPI
+  version: '1.0.0'
+  description: 
+    Спецификация асинхронного взаимодействия
+    компонентов системы Beauty Bliss через RabbitMQ
+    при обработке уведомлений.
+
+defaultContentType: application/json
+
+servers:
+  development:
+    host: localhost:5672
+    protocol: amqp
+    protocolVersion: '0-9-1'
+    description: Сервер RabbitMQ для среды разработки
+
+channels:
+  Publish:
+    address: sms.publish
+    description: Канал публикации запросов на отправку SMS.
+    messages: 
+      Request:
+        $ref: '#/components/messages/Request'
+    bindings: 
+      amqp: 
+        is: routingKey
+        exchange: 
+          name: sms.exchange
+          type: direct
+          durable: true
+  Queue:
+    address: sms.queue
+    description: >
+      Очередь запросов на отправку SMS. Привязана к обменнику sms.exchange по ключу sms.publish
+    messages: 
+      Request:
+        $ref: '#/components/messages/Request'
+    bindings: 
+      amqp: 
+        is: queue
+        queue: 
+          name: sms.queue
+          durable: true
+
+operations:
+  PublishSms:
+    action: send
+    channel: 
+      $ref: '#/channels/Publish'
+    description: Backend публикует запрос на отправку SMS.
+    bindings: 
+      amqp: 
+        deliveryMode: 2
+  ReceiveSms:
+    action: receive
+    channel: 
+      $ref: '#/channels/Queue'
+    description: Backend получает запрос на отправку SMS из очереди.
+    bindings: 
+      amqp: 
+        ack: true
+
+
+components:
+  messages: 
+    Request:
+      name: sms.request
+      title: Запрос на отправку SMS.
+      description: Сообщение содержит идентификатор уведомления для последующей отправки SMS.
+      payload: 
+        type: object
+        required: 
+          - notificationId
+        properties: 
+          notificationId:
+            type: integer
+            format: int64
+            description: Уникальный идентификатор уведомления.
+            example: 125
