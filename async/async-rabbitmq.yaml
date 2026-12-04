@@ -1,0 +1,202 @@
+asyncapi: '3.1.0'
+info: 
+  title: Beauty Bliss - Взаимодействие через RabbitMQ (SMS)
+  version: '1.0.0'
+  description: 
+    Спецификация асинхронного взаимодействия
+    компонентов системы Beauty Bliss через RabbitMQ
+    при обработке уведомлений.
+defaultContentType: application/json
+servers:
+  development:
+    host: localhost:5672
+    protocol: amqp
+    protocolVersion: '0-9-1'
+    description: Сервер RabbitMQ для среды разработки
+channels:
+  Publish:
+    address: sms.publish
+    description: Канал публикации запросов на отправку SMS.
+    messages: 
+      Request:
+        $ref: '#/components/messages/Request'
+    bindings: 
+      amqp: 
+        is: routingKey
+        exchange: 
+          name: sms.exchange
+          type: direct
+          durable: true
+  RetryPublish:
+    address: retry.publish
+    description: Канал публикации повторных запросов на отправку SMS
+    messages: 
+      Request:
+        $ref: '#/components/messages/Request'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: sms.retry
+          type: direct
+          durable: true
+  DeadRetryPublish:
+    address: retryFaild.publish
+    description: Канал публикации сообщений после превышения лимита попыток отправки
+    messages: 
+      Request:
+        $ref: '#/components/messages/Request'
+    bindings: 
+      amqp: 
+        is: routingKey
+        exchange: 
+          name: sms.faild
+          type: direct
+          durable: true
+  Queue:
+    address: sms.queue
+    description: Очередь запросов на отправку SMS. Привязана к обменнику sms.exchange по ключу sms.publish
+    messages: 
+      Request:
+        $ref: '#/components/messages/Request'
+    bindings: 
+      amqp: 
+        is: queue
+        queue: 
+          name: sms.queue
+          durable: true
+    x-queue-bindings:
+      - exchange: sms.exchange
+        routingKey: sms.publish
+  RetryQueue:
+    address: retry.queue
+    description: Очередь для хранения запрос на время недоступности Unisender. 
+    messages: 
+      Request:
+        $ref: '#/components/messages/Request'
+    bindings: 
+      amqp: 
+        is: queue
+        queue: 
+          name: retry.queue
+          durable: true
+    x-queue-bindings:
+      - exchange: sms.retry
+        routingKey: retry.publish
+    x-queue-arguments:
+      x-message-ttl: 300000
+      x-dead-letter-exchange: sms.exchange
+      x-dead-letter-routing-key: sms.publish
+  DeadRetryQueue:
+    address: retryFaild.queue
+    description: Очередь для хранения сообщений после превышения лимита попыток отправки. Срок хранения сообщения - 7 дней.
+    messages: 
+      Request:
+        $ref: '#/components/messages/Request'
+    bindings: 
+      amqp: 
+        is: queue
+        queue: 
+          name: retryFaild.queue
+          durable: true
+    x-queue-bindings:
+      - exchange: sms.faild
+        routingKey: retryFaild.publish
+    x-queue-arguments:
+      x-message-ttl: 604800000
+operations:
+  PublishSms:
+    action: send
+    channel: 
+      $ref: '#/channels/Publish'
+    description: Backend публикует запрос на отправку SMS при создании или отмене записи, а также при наступлении времени отправки напоминания за 24 часа до приёма.
+    bindings: 
+      amqp: 
+        deliveryMode: 2
+  ReceiveSms:
+    action: receive
+    channel: 
+      $ref: '#/channels/Queue'
+    description: >
+      Backend получает сообщение из sms.queue и обрабатывает уведомление.
+      При успешной отправке SMS и сохранении результата в БД
+      подтверждает обработку сообщения (ACK).
+      При временной ошибке Unisender публикует сообщение в sms.retry,
+      увеличивая retryCount, и подтверждает исходное сообщение
+      только после успешной публикации повторного запроса.
+      Если лимит повторных попыток исчерпан, Backend публикует
+      сообщение в sms.faild и подтверждает исходное сообщение
+      после успешной публикации в DLQ.
+    bindings: 
+      amqp: 
+        ack: true
+  RetryPublishSms:
+    action: send
+    channel: 
+      $ref: '#/channels/RetryPublish'
+    description: Backend повторно публикует запрос на отправку SMS
+      при временной ошибке Unisender.
+    bindings: 
+      amqp: 
+        deliveryMode: 2
+  DeadRetryPublishSms:
+    action: send
+    channel: 
+      $ref: '#/channels/DeadRetryPublish'
+    description: Backend публикует сообщения после превышения лимита попыток отправки.
+    bindings: 
+      amqp: 
+        deliveryMode: 2
+components:
+  messages: 
+    Request:
+      name: sms.request.v1
+      title: Запрос на отправку SMS.
+      description: Сообщение содержит идентификатор уведомления для последующей отправки SMS.
+      headers:
+        type: object
+        required:
+          - retryCount
+          - timestamp
+          - messageId
+          - traceId
+        properties:
+          retryCount:
+            type: integer
+            minimum: 0
+            maximum: 5
+            description: Количество назначенных повторных попыток. После исчерпания 5-ой попытки отправки сообщение перенаправляется в DLQ.
+            example: 0
+          timestamp:
+            type: string
+            format: date-time
+            description: Дата и время публикации сообщения в RabbitMQ
+            example: "2026-12-02T12:30:00Z"
+          messageId:
+            type: string
+            description: Уникальный идентификатор публикации сообщения в RabbitMQ.
+            example: "msg-125-001"
+          traceId:
+            type: string
+            format: uuid
+            description: Уникальный идентификатор цепочки взаимодействия для отслеживания обработки уведомления.
+            example: "b5e3a8c1-72f4-4d93-9a26-8410cbd652e7"
+      payload: 
+        type: object
+        required: 
+          - notificationId
+        properties: 
+          notificationId:
+            type: integer
+            format: int64
+            description: Уникальный идентификатор уведомления.
+            example: 125
+      examples: 
+        - name: Первоначальная отправка SMS
+          headers:
+            retryCount: 0
+            traceId: "b5e3a8c1-72f4-4d93-9a26-8410cbd652e7"
+            timestamp: "2026-12-03T23:30:00Z"
+            messageId: "msg-125-001"
+          payload:
+            notificationId: 125
