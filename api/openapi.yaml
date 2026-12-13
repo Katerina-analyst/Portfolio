@@ -42,6 +42,7 @@ paths:
         |---|---|---|
         | procedure_categories.id | categoryId | ID категории |
         | procedure_categories.name | categoryName | Название категории |
+
       tags: 
         - Категории процедур
       responses: 
@@ -54,20 +55,12 @@ paths:
                 items:
                   $ref: '#/components/schemas/ProcedureCategory'
               example: 
-                [
-                  {
-                    "categoryId": 1,
-                    "categoryName": "Чистка лица"
-                  },
-                  {
-                    "categoryId": 2,
-                    "categoryName": "Пилинги"
-                  },
-                  {
-                    "categoryId": 3,
-                    "categoryName": "Массаж лица"
-                  }
-                ]
+                - categoryId: 1
+                  categoryName: Чистки лица
+                - categoryId: 2
+                  categoryName: Пилинги
+                - categoryId: 3
+                  categoryName: Массажи лица
         '429':
           description: Превышен лимит запросов (60 запросов в минуту) к публичному API.
           headers: 
@@ -93,23 +86,100 @@ paths:
               example: 
                 code: 500
                 message: "Внутренняя ошибка сервера."
-components: 
-  schemas:
-    ProcedureCategory:
-        type: object
-        required:
-          - categoryId
-          - categoryName
-        properties:
-          categoryId:
+  /public/v1/procedures:
+    get:
+      summary: Получить список доступных процедур
+      description: |
+        Возвращает список доступных процедур, отсортированный по названию в алфавитном порядке.
+        Метод публичный, авторизация не требуется.
+
+        ## Sequence-диаграмма
+
+        ![Sequence-диаграмма](https://raw.githubusercontent.com/Katerina-analyst/Portfolio/main/api/sequence-diagrams/SQ-02.get-procedures.svg)
+
+        ## Маппинг данных
+        
+        | **Поле БД** | **Поле JSON** | **Описание** |
+        |---|---|---|
+        | procedures.id | procedureId | ID категории |
+        | procedures.name | procedureName | Название процедуры |
+        | procedures.description | procedureDescription | Описание процедуры |
+        | procedures.price | procedurePrice | Стоимость процедуры |
+        | procedures.duration_minutes | procedureDuration | Длительность процедуры в минутах |
+      tags:
+        - Доступные процедуры
+      parameters: 
+        - name: categoryId
+          in: query
+          required: true
+          description: Идентификатор выбранной категории
+          schema:
             type: integer
             format: int64
-            description: >
-              Уникальный идентификатор категории.
-          categoryName:
+      responses:
+        '200':
+          description: Список доступных процедур успешно получен.
+          content: 
+            application/json:
+              schema: 
+                type: array
+                items:
+                  $ref: '#/components/schemas/Procedure'
+              example:
+                - procedureId: 1
+                  procedureName: Механическая чистка лица
+                  procedureDescription: Гигиеническая чистка лица, с механической экстракцией камедонов
+                  procedurePrice: 3500.00
+                  procedureDuration: 90
+                - procedureId: 2
+                  procedureName: Атравматичная чистка лица
+                  procedureDescription: Гигиеническая чистка лица, без механической экстракцией камедонов
+                  procedurePrice: 3000.00
+                  procedureDuration: 90
+components:
+  schemas:
+    ProcedureCategory:
+      type: object
+      required:
+        - categoryId
+        - categoryName
+      properties:
+        categoryId:
+          type: integer
+          format: int64
+          description: Уникальный идентификатор категории.
+        categoryName:
             type: string
-            description: >
-              Наименование категории процедур.
+            description: Наименование категории процедур.
+    Procedure:
+      type: object
+      required:
+        - procedureId
+        - procedureName
+        - procedureDescription
+        - procedurePrice
+        - procedureDuration
+      properties:
+        procedureId:
+          type: integer
+          format: int64
+          description: Уникальный идентификатор процедуры.
+        procedureName:
+          type: string
+          description: Наименование процедуры.
+        procedureDescription:
+          type: string
+          description: Краткое описание процедуры.
+        procedurePrice:
+          type: number
+          format: double
+          minimum: 0
+          description: Стоимость процедуры. (Число с точкой).
+        procedureDuration:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Длительность процедуры в минутах
     ErrorResponse:
       type: object
       required: 

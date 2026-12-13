@@ -7,14 +7,14 @@
 | **Функциональное требование** | **Use Case** | **User Story** | **Бизнес-правила** | **Сущности БД** | **Интеграционный сценарий** | **Sequence-диаграмма** | **Нефункциональные требования** | **Тест-кейсы** |
 |---|---|---|---|---|---|---|---|---|
 | `FRQ-01.01` | `UC-01` | `US-01` | `BR-BOOKING-08` | `procedure_categories` | `INT-01` | `SQ-01` | `NFR-02.02` | |
-| `FRQ-01.02` | `UC-01` | `US-01` | `BR-BOOKING-10` | `procedure_categories` | `INT-01` | `SQ-01` | Не применимо | |
+| `FRQ-01.02` | `UC-01` | `US-01` | `BR-BOOKING-08` | `procedure_categories` | `INT-01` | `SQ-01` | Не применимо | |
 | `FRQ-01.03` | `UC-01` | `US-01` | Не применимо | `procedure_categories`<br>`procedures` | `INT-01` | `SQ-01` | `NFR-02.02` | |
 | `FRQ-01.04` | `UC-01` | `US-01` | `BR-PROCEDURE-01` | `procedures` | `INT-01` | `SQ-01` | Не применимо | |
 | `FRQ-01.05` | `UC-01` | `US-02` | Не применимо | `procedures` | `INT-01` | `SQ-01` | Не применимо | |
 | `FRQ-01.06` | `UC-01` | `US-01` | `BR-BOOKING-10` | `procedures` | `INT-01` | `SQ-01` | Не применимо | |
 | `FRQ-01.07` | `UC-01` | `US-01` | Не применимо | `procedures` | `INT-01` | `SQ-01` | Не применимо | |
-| `FRQ-01.08` | `UC-01` | `US-01` | Не применимо | `procedures` | `INT-01` | `SQ-01` | Не применимо | |
-| `FRQ-01.09` | `UC-01` | `US-01` | Не применимо | `procedures` | `INT-01` | `SQ-01` | Не применимо | |
+| `FRQ-01.08` | `UC-01` | `US-01` | `BR-BOOKING-10`<br>`BR-BOOKING-12` | `procedures` | `INT-01` | `SQ-01` | Не применимо | |
+| `FRQ-01.09` | `UC-01` | `US-01` | `BR-BOOKING-10` | `procedures` | `INT-01` | `SQ-01` | Не применимо | |
 | `FRQ-01.10` | `UC-01` | `US-01` | `BR-BOOKING-06`<br>`BR-BOOKING-12` | `procedures` | `INT-01` | `SQ-01` | Не применимо | |
 
 #### FRQ-02. Выбор даты и времени

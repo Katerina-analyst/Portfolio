@@ -1,0 +1,52 @@
+
+@startuml
+title Диаграмма последовательности\nSQ-02. Получение и выбор доступных процедур для записи
+autonumber
+hide footbox
+
+actor Клиент
+participant Frontend
+participant Backend
+database PostgreSQL
+
+loop Пока клиент выбирает процедуры для записи
+
+    Клиент -> Frontend : Выбрать категорию
+    activate Frontend
+
+    Frontend -> Backend : GET /public/v1/procedures\nquery: categoryId={categoryId}
+    activate Backend
+
+    Backend -> PostgreSQL : Получить только доступные процедуры\nвыбранной категории в алфавитном порядке
+    activate PostgreSQL
+
+    PostgreSQL --> Backend : Список процедур
+    deactivate PostgreSQL
+
+    Backend --> Frontend : 200 OK\nСписок доступных процедур
+    deactivate Backend
+
+    Frontend --> Клиент : Отобразить список доступных процедур
+
+    Клиент -> Frontend : Выбрать процедуру
+
+    alt Процедура уже добавлена
+        Frontend --> Клиент : Сообщить, что процедура уже выбрана\nНе добавлять повторно
+
+    else Процедура еще не добавлена
+        Frontend -> Frontend : Проверить суммарную длительность\nс учетом выбранной процедуры
+
+        alt Суммарная длительность <= 180 минут
+            Frontend -> Frontend : Добавить процедуру в состав визита
+            Frontend -> Frontend : Пересчитать общую длительность\nи итоговую стоимость визита
+            Frontend --> Клиент : Отобразить выбранные процедуры\nи итоговые значения
+
+        else Суммарная длительность > 180 минут
+            Frontend --> Клиент : Сообщить о превышении лимита\nНе добавлять процедуру
+        end
+    end
+
+    deactivate Frontend
+end
+
+@enduml
