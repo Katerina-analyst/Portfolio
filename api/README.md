@@ -1,6 +1,10 @@
-# API
+# REST API — Beauty Bliss
+
+**[Открыть документацию в Swagger UI](https://katerina-analyst.github.io/Portfolio/api/swagger.html)**
 
 Раздел содержит материалы, связанные с проектированием API и взаимодействием компонентов системы.
+
+
 
 ## Материалы
 

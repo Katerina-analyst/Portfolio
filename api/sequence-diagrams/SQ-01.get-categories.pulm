@@ -1,0 +1,40 @@
+@startuml
+title Диаграмма последовательности\nSQ-01. Получение списка категорий процедур
+autonumber
+hide footbox
+
+actor Клиент
+participant Frontend
+participant Backend
+database PostgreSQL
+
+Клиент -> Frontend : Инициировать онлайн-запись
+activate Клиент
+activate Frontend
+
+Frontend -> Backend : GET /public/v1/procedure-categories
+activate Backend
+
+Backend -> PostgreSQL : Получить список категорий,\nотсортированный по названию в алфавитном порядке
+activate PostgreSQL
+
+PostgreSQL --> Backend : Список категорий
+deactivate PostgreSQL
+
+Backend --> Frontend : 200 OK\nСписок категорий
+deactivate Backend
+
+
+opt Клиент ввел имя и номер телефона на данном этапе
+    Клиент -> Frontend : Ввести имя и телефон
+
+    Frontend -> Frontend : Проверить корректность\nимени и телефона
+
+    opt Обнаружены ошибки валидации
+        Frontend --> Клиент : Показать ошибки\nи подсказки для исправления
+    end
+end
+
+deactivate Frontend
+deactivate Клиент
+@enduml

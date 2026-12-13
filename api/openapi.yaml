@@ -2,6 +2,22 @@ openapi: 3.0.3
 info:
   title: Beauty Bliss REST API
   version: '1.0.0'
+  description: |
+    ## **[Исходный код OpenAPI](https://github.com/Katerina-analyst/Portfolio/blob/main/api/openapi.yaml)**
+
+    ## Общие правила API
+
+    **Именование параметров**
+    - Названия полей в БД используются в формате `snake_case`.
+    - Названия параметров JSON используются в формате `camelCase`.
+    - Backend преобразует названия полей БД в параметры API
+      согласно таблицам маппинга соответствующих методов.
+
+    **Обработка ошибок**
+    - Ошибки возвращаются в едином формате `ErrorResponse`.
+    - Внутренние коды ошибок определяются разработчиком
+      при реализации единого механизма обработки ошибок.
+    - Сообщения об ошибках возвращаются на русском языке.
 tags: 
   - name: Категории процедур
   - name: Доступные процедуры
@@ -12,9 +28,20 @@ paths:
   /public/v1/procedure-categories:
     get: 
       summary: Получить список категорий процедур
-      description: >
+      description: |
         Возвращает список категорий процедур, отсортированный по названию в алфавитном порядке.
         Метод публичный, авторизация не требуется.
+
+        ## Sequence-диаграмма
+
+        ![Sequence-диаграмма](https://raw.githubusercontent.com/Katerina-analyst/Portfolio/main/api/sequence-diagrams/SQ-01.get-categories.svg)
+
+        ## Маппинг данных
+        
+        | **Поле БД** | **Поле JSON** | **Описание** |
+        |---|---|---|
+        | procedure_categories.id | categoryId | ID категории |
+        | procedure_categories.name | categoryName | Название категории |
       tags: 
         - Категории процедур
       responses: 
@@ -27,8 +54,20 @@ paths:
                 items:
                   $ref: '#/components/schemas/ProcedureCategory'
               example: 
-                - categoryId: 2
-                  categoryName: "Аппаратная и эстетическая косметология"
+                [
+                  {
+                    "categoryId": 1,
+                    "categoryName": "Чистка лица"
+                  },
+                  {
+                    "categoryId": 2,
+                    "categoryName": "Пилинги"
+                  },
+                  {
+                    "categoryId": 3,
+                    "categoryName": "Массаж лица"
+                  }
+                ]
         '429':
           description: Превышен лимит запросов (60 запросов в минуту) к публичному API.
           headers: 
