@@ -1,3 +1,4 @@
+
 @startuml
 title Диаграмма последовательности\nSQ-03. Выбор даты визита
 autonumber
@@ -8,43 +9,38 @@ participant Frontend
 participant Backend
 database PostgreSQL
 
-Клиент -> Frontend : Перейти к выбору даты визита
+Клиент -> Frontend : Открыть календарь или переключить месяц
 activate Frontend
 
 note right of Frontend
-    Выбор даты визита
-    доступен только при наличии
-    хотя бы одной выбранной процедуры.
+    Выбор даты доступен только
+    при наличии хотя бы одной
+    выбранной процедуры.
 end note
 
-opt Клиент переключает месяц в календаре
-    Клиент -> Frontend : Выбрать другой месяц
-end
-
-Frontend -> Backend : GET /public/v1/schedule-days\nquery: procedureIds={procedureIds},\n(month={yyyy-MM} - необязательный)
+Frontend -> Backend : GET /public/v1/schedule-days\nquery: procedureIds={procedureIds},\nmonth={YYYY-MM} (необязательный)
 activate Backend
 
-alt Параметр month передан
-    Backend -> Backend : Использовать указанный месяц
-else Параметр month не передан
-    Backend -> Backend : Использовать текущий календарный месяц
+alt month передан
+    Backend -> Backend : Использовать выбранный месяц
+else month не передан
+    Backend -> Backend : Использовать текущий месяц
 end
 
-Backend -> PostgreSQL : Получить длительности выбранных процедур,\nрабочие дни, недоступные периоды\nи активные записи
+Backend -> PostgreSQL : Получить длительности процедур,\nрабочие дни, недоступные периоды\nи активные записи
 activate PostgreSQL
 
-PostgreSQL --> Backend : Длительности процедур, рабочие дни,\nнедоступные периоды и активные записи
+PostgreSQL --> Backend : Данные для расчета доступности
 deactivate PostgreSQL
 
-Backend -> Backend : Рассчитать суммарную длительность\nвыбранных процедур
-Backend -> Backend : Рассчитать доступные даты\nс учетом суммарной длительности
+Backend -> Backend : Рассчитать суммарную длительность\nи доступные даты
 
 alt Даты найдены
     Backend --> Frontend : 200 OK\nСписок доступных дат
-    Frontend --> Клиент : Показать календарь с доступными датами
+    Frontend --> Клиент : Отобразить календарь с доступными датами
 else Даты не найдены
     Backend --> Frontend : 200 OK\nПустой список
-    Frontend --> Клиент : Сообщить об отсутствии доступных дат\nи показать контакты косметолога
+    Frontend --> Клиент : Отобразить календарь без доступных дат
 end
 
 deactivate Backend
