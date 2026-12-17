@@ -30,14 +30,13 @@ paths:
       summary: Получить список категорий процедур
       description: |
         Возвращает список категорий процедур, отсортированный по названию в алфавитном порядке.
-        Метод публичный, авторизация не требуется.
 
         ## Sequence-диаграмма
-
         ![Sequence-диаграмма](https://raw.githubusercontent.com/Katerina-analyst/Portfolio/main/api/sequence-diagrams/SQ-01.get-categories.svg)
 
         ## Маппинг данных
-        
+
+        ### Параметры ответа
         | **Поле БД** | **Поле JSON** | **Описание** |
         |---|---|---|
         | procedure_categories.id | categoryId | ID категории |
@@ -62,46 +61,31 @@ paths:
                 - categoryId: 3
                   categoryName: Массажи лица
         '429':
-          description: Превышен лимит запросов (60 запросов в минуту) к публичному API.
-          headers: 
-            Retry-After:
-              description: Количество секунд до повторной попытки.
-              schema: 
-                type: integer
-                format: int32
-              example: 30
-          content:
-            application/json: 
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-              example: 
-                  code: 429
-                  message: "Превышено допустимое количество запросов. Повторите попытку позже."
+          $ref: '#/components/responses/TooManyRequests'
         '500':
-          description: Внутренняя ошибка сервера
-          content: 
-            application/json: 
-              schema:
-                 $ref: '#/components/schemas/ErrorResponse'
-              example: 
-                code: 500
-                message: "Внутренняя ошибка сервера."
+          $ref: '#/components/responses/InternalServerError'
   /public/v1/procedures:
     get:
       summary: Получить список доступных процедур
       description: |
         Возвращает список доступных процедур, отсортированный по названию в алфавитном порядке.
-        Метод публичный, авторизация не требуется.
 
         ## Sequence-диаграмма
-
         ![Sequence-диаграмма](https://raw.githubusercontent.com/Katerina-analyst/Portfolio/main/api/sequence-diagrams/SQ-02.get-procedures.svg)
 
         ## Маппинг данных
-        
+
+        ### Параметры запроса
+
+        | **Поле БД** | **Поле API** | **Описание** |
+        |---|---|---|
+        | procedure_categories.id | categoryId | Обязательный идентификатор выбранной категории процедур. Передаётся в query-параметре |
+
+        ### Параметры ответа
+
         | **Поле БД** | **Поле JSON** | **Описание** |
         |---|---|---|
-        | procedures.id | procedureId | ID категории |
+        | procedures.id | procedureId | ID процедуры |
         | procedures.name | procedureName | Название процедуры |
         | procedures.description | procedureDescription | Описание процедуры |
         | procedures.price | procedurePrice | Стоимость процедуры |
@@ -128,14 +112,96 @@ paths:
               example:
                 - procedureId: 1
                   procedureName: Механическая чистка лица
-                  procedureDescription: Гигиеническая чистка лица, с механической экстракцией камедонов
+                  procedureDescription: Гигиеническая чистка лица, с механической экстракцией комедонов
                   procedurePrice: 3500.00
                   procedureDuration: 90
                 - procedureId: 2
                   procedureName: Атравматичная чистка лица
-                  procedureDescription: Гигиеническая чистка лица, без механической экстракцией камедонов
+                  procedureDescription: Гигиеническая чистка лица, без механической экстракцией комедонов
                   procedurePrice: 3000.00
                   procedureDuration: 90
+        '404':
+          description: Категория процедур не найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example: 
+                code: 404
+                message: "Категория процедур не найдена"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /public/v1/schedule-days:
+    get:
+      summary: Получить список доступных дат
+      description: |
+        Возвращает список доступных для записи дат на текущий или выбранный пользователем месяц.
+
+        ## Sequence-диаграмма
+        ![Sequence-диаграмма](https://raw.githubusercontent.com/Katerina-analyst/Portfolio/main/api/sequence-diagrams/SQ-03.get-date.svg)
+
+        ## Маппинг данных
+
+        ### Параметры запроса
+        | **Поле БД** | **Поле API** | **Описание** |
+        |---|---|---|
+        | procedures.id | procedureIds | Массив ID выбранных процедур |
+        | Не применяется | month | Запрашиваемый месяц в формате YYYY-MM |
+
+        ### Параметры ответа
+        | **Поле БД** | **Поле JSON** | **Описание** |
+        |---|---|---|
+        | schedule_days.id | scheduleDayId | ID рабочего дня |
+        | schedule_days.date | date | Доступная дата в формате YYYY-MM-DD |
+
+      tags:
+        - Доступные даты
+      parameters: 
+        - name: procedureIds
+          style: form
+          explode: false
+          in: query
+          required: true
+          description: Массив идентификаторов всех выбранных процедур
+          schema:
+            minItems: 1
+            type: array
+            items: 
+              type: integer
+              format: int64
+        - name: month
+          in: query
+          required: false
+          description: Запрашиваемый месяц. Если значение не передано, отображать текущий месяц
+          schema: 
+            type: string
+            pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$'
+      responses: 
+        '200':
+          description: Список доступных дат успешно получен.
+          content: 
+            application/json:
+              schema: 
+                type: array
+                items:
+                  $ref: '#/components/schemas/AvailableDate'
+              example:
+                - scheduleDayId: 102
+                  date: "2026-12-25"
+                - scheduleDayId: 103
+                  date: "2026-12-17"
+                - scheduleDayId: 104
+                  date: "2026-12-21"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 components:
   schemas:
     ProcedureCategory:
@@ -180,6 +246,20 @@ components:
           format: int32
           minimum: 1
           description: Длительность процедуры в минутах
+    AvailableDate:
+      type: object
+      required: 
+        - scheduleDayId
+        - date
+      properties: 
+        scheduleDayId:
+          type: integer
+          format: int64
+          description: Уникальный идентификатор дня расписания
+        date: 
+          type: string
+          format: date
+          description: Дата, доступная для записи, в формате YYYY-MM-DD.
     ErrorResponse:
       type: object
       required: 
@@ -194,3 +274,38 @@ components:
           type: string
           description: >
             Сообщение об ошибке, предназначенное для отображения клиенту.
+  responses:
+    BadRequest:
+      description: Переданы некорректные параметры запроса.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            code: 400
+            message: "Переданы некорректные параметры запроса."
+    TooManyRequests:
+      description: Превышен лимит запросов (60 запросов в минуту с одного IP-адреса).
+      headers:
+        Retry-After:
+          description: Количество секунд до повторной попытки.
+          schema:
+            type: integer
+            format: int32
+          example: 30
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            code: 429
+            message: "Превышено допустимое количество запросов. Повторите попытку позже."
+    InternalServerError:
+      description: Внутренняя ошибка сервера.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            code: 500
+            message: "Внутренняя ошибка сервера."
