@@ -1,0 +1,34 @@
+
+@startuml
+title SQ-04. Получение доступного времени для визита
+autonumber
+hide footbox
+
+actor Клиент
+participant Frontend
+participant Backend
+database PostgreSQL
+
+Клиент -> Frontend : Выбрать доступную дату
+activate Frontend
+
+Frontend -> Backend : GET /public/v1/available-slots\nquery: procedureIds={procedureIds},\nscheduleDayId={scheduleDayId}
+activate Backend
+
+Backend -> PostgreSQL : Получить данные для расчёта\nдоступного времени
+activate PostgreSQL
+
+PostgreSQL --> Backend : Рабочий интервал дня, длительности выбранных процедур,\nнедоступные периоды и активные записи
+deactivate PostgreSQL
+
+Backend -> Backend : Рассчитать доступное время по ALG-01\nс учётом общей длительности визита
+alt Доступное время найдено
+    Backend --> Frontend : 200 OK\nСписок доступного времени
+    Frontend --> Клиент : Отобразить доступное время
+else Доступное время не найдено
+    Backend --> Frontend : 200 OK\nПустой список
+    Frontend --> Клиент : Сообщить об отсутствии доступного времени, на выбранную дату\nи предложить выбор другой даты
+end
+
+deactivate Backend
+deactivate Frontend
