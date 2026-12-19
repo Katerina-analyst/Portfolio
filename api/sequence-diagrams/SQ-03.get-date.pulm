@@ -1,6 +1,7 @@
 
 @startuml
-title Диаграмма последовательности\nSQ-03. Выбор даты визита
+title SQ-03. Получение доступных дат для визита
+
 autonumber
 hide footbox
 
@@ -9,13 +10,13 @@ participant Frontend
 participant Backend
 database PostgreSQL
 
-Клиент -> Frontend : Открыть календарь или переключить месяц
+Клиент -> Frontend : Перейти к выбору дат в календаре
 activate Frontend
 
 note right of Frontend
-    Выбор даты доступен только
-    при наличии хотя бы одной
-    выбранной процедуры.
+  Выбор даты доступен
+  после выбора минимум 
+  одной процедуры
 end note
 
 Frontend -> Backend : GET /public/v1/schedule-days\nquery: procedureIds={procedureIds},\nmonth={YYYY-MM} (необязательный)
@@ -27,13 +28,13 @@ else month не передан
     Backend -> Backend : Использовать текущий месяц
 end
 
-Backend -> PostgreSQL : Получить длительности процедур,\nрабочие дни, недоступные периоды\nи активные записи
+Backend -> PostgreSQL : Получить данные для расчета доступных дат
 activate PostgreSQL
 
-PostgreSQL --> Backend : Данные для расчета доступности
+PostgreSQL --> Backend : Рабочий интервал дня, длительности выбранных процедур,\nнедоступные периоды и активные записи
 deactivate PostgreSQL
 
-Backend -> Backend : Рассчитать суммарную длительность\nи доступные даты
+Backend -> Backend : Рассчитать доступные даты
 
 alt Даты найдены
     Backend --> Frontend : 200 OK\nСписок доступных дат

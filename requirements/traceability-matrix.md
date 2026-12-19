@@ -21,16 +21,21 @@
 
 | **Функциональное требование** | **Use Case** | **User Story** | **Бизнес-правила** | **Сущности БД** | **Интеграционный сценарий** | **Sequence-диаграмма** | **Нефункциональные требования** | **Тест-кейсы** |
 |---|---|---|---|---|---|---|---|---|
-| `FRQ-02.01` | `UC-01` | `US-03` | `BR-SCHEDULE-03` | `schedule_days`<br>`procedures`<br>`unavailable_periods`<br>`bookings` | `INT-01` | `SQ-01` | `NFR-02.03` | |
-| `FRQ-02.02` | `UC-01` | `US-03` | `BR-SCHEDULE-03` | `schedule_days`<br>`procedures`<br>`unavailable_periods`<br>`bookings` | `INT-01` | `SQ-01` | `NFR-02.03` | |
-| `FRQ-02.03` | `UC-01` | `US-03` | `BR-SCHEDULE-03` | `schedule_days` | `INT-01` | `SQ-01` | Не применимо | |
-| `FRQ-02.04` | `UC-01` | `US-03` | `BR-SLOT-01`–`BR-SLOT-09` | `procedures`<br>`schedule_days`<br>`unavailable_periods`<br>`bookings` | `INT-01` | `SQ-01` | `NFR-02.04` | |
-| `FRQ-02.05` | `UC-01` | `US-03` | Не применимо | `schedule_days`<br>`procedures`<br>`unavailable_periods`<br>`bookings` | `INT-01` | `SQ-01` | `NFR-02.04` | |
-| `FRQ-02.06` | `UC-01` | `US-03` | Не применимо | `schedule_days`<br>`procedures` | `INT-01` | `SQ-01` | Не применимо | |
-| `FRQ-02.07` | `UC-01` | `US-03` | `BR-BOOKING-02`<br>`BR-BOOKING-03`<br>`BR-BOOKING-13`<br>`BR-SLOT-02`–`BR-SLOT-04`<br>`BR-SLOT-09` | `procedures`<br>`schedule_days`<br>`unavailable_periods`<br>`bookings` | `INT-01` | `SQ-01` | `NFR-04.03` | |
-| `FRQ-02.08` | `UC-01` | `US-03` | `BR-BOOKING-02` | `procedures`<br>`schedule_days`<br>`unavailable_periods`<br>`bookings` | `INT-01` | `SQ-01` | Не применимо | |
-| `FRQ-02.09` | `UC-01` | `US-03` | Не применимо | `schedule_days` | `INT-01` | `SQ-01` | `NFR-02.03` | |
-| `FRQ-02.10` | `UC-01` | `US-03` | `BR-BOOKING-13` | `schedule_days`<br>`procedures`<br>`bookings` | `INT-01` | `SQ-01` | Не применимо | |
+| `FRQ-02.01` | `UC-01` | `US-03` | `BR-SCHEDULE-03` | `schedule_days`<br>`procedures`<br>`unavailable_periods`<br>`bookings` | `INT-01` | `SQ-03` | `NFR-02.03` | |
+| `FRQ-02.02` | `UC-01` | `US-03` | `BR-SCHEDULE-03` | `schedule_days`<br>`procedures`<br>`unavailable_periods`<br>`bookings` | `INT-01` | `SQ-03` | `NFR-02.03` | |
+| `FRQ-02.03` | `UC-01` | `US-03` | Не применимо | Не применимо | `INT-01` | `SQ-03` | `NFR-02.03` | |
+| `FRQ-02.04` | `UC-01` | `US-03` | Не применимо | Не применимо | `INT-01` | `SQ-03` | Не применимо | |
+| `FRQ-02.05` | `UC-01` | `US-03` | `BR-SCHEDULE-03` | `schedule_days`<br>`procedures`<br>`unavailable_periods`<br>`bookings` | `INT-01` | `SQ-03` | Не применимо | |
+| `FRQ-02.06` | `UC-01` | `US-03` | Не применимо | Не применимо | `INT-01` | `SQ-03` | Не применимо | |
+| `FRQ-02.07` | `UC-01` | `US-03` | `BR-SCHEDULE-03` | `schedule_days` | `INT-01` | `SQ-03` | Не применимо | |
+| `FRQ-02.08` | `UC-01` | `US-03` | `BR-SLOT-01`–`BR-SLOT-09` | `procedures`<br>`schedule_days`<br>`unavailable_periods`<br>`bookings` | `INT-01` | `SQ-04` | `NFR-02.04` | |
+| `FRQ-02.09` | `UC-01` | `US-03` | Не применимо | `schedule_days`<br>`procedures`<br>`unavailable_periods`<br>`bookings` | `INT-01` | `SQ-04` | `NFR-02.04` | |
+| `FRQ-02.10` | `UC-01` | `US-03` | Не применимо | `schedule_days`<br>`procedures` | `INT-01` | `SQ-04` | Не применимо | |
+| `FRQ-02.11` | `UC-01` | `US-03` | `BR-BOOKING-02`<br>`BR-BOOKING-03`<br>`BR-BOOKING-13`<br>`BR-SLOT-02`–`BR-SLOT-04`<br>`BR-SLOT-09` | `procedures`<br>`schedule_days`<br>`unavailable_periods`<br>`bookings` | `INT-01` | Не разработана | `NFR-04.03` | |
+| `FRQ-02.12` | `UC-01` | `US-03` | `BR-BOOKING-02` | `procedures`<br>`schedule_days`<br>`unavailable_periods`<br>`bookings` | `INT-01` | Не разработана | Не применимо | |
+| `FRQ-02.13` | `UC-01` | `US-03` | Не применимо | `schedule_days` | `INT-01` | Не применимо | Не применимо | |
+| `FRQ-02.14` | `UC-01` | `US-03` | `BR-BOOKING-13` | `schedule_days`<br>`procedures`<br>`bookings` | `INT-01` | `SQ-04` | Не применимо | |
+
 
 #### FRQ-03. Ввод контактных данных и согласия
 
@@ -235,7 +240,7 @@
 
 | **Алгоритм** | **Название** | **Функциональные требования** | **Бизнес-правила** | **Сущности БД** |
 |---|---|---|---|---|
-| `ALG-01` | Формирование слотов | `FRQ-02.04`<br>`FRQ-02.05`<br>`FRQ-02.07`<br>`FRQ-02.08`<br>`FRQ-05.11`<br>`FRQ-05.12`<br>`FRQ-09.11` | `BR-SLOT-01`–`BR-SLOT-09` | `schedule_days`<br>`procedures`<br>`unavailable_periods`<br>`bookings` |
+| `ALG-01` | Формирование доступного времени для визита  | `FRQ-02.04`<br>`FRQ-02.05`<br>`FRQ-02.07`<br>`FRQ-02.08`<br>`FRQ-05.11`<br>`FRQ-05.12`<br>`FRQ-09.11` | `BR-SLOT-01`–`BR-SLOT-09` | `schedule_days`<br>`procedures`<br>`unavailable_periods`<br>`bookings` |
 | `ALG-02` | Формирование SMS-напоминаний за 24 часа до приема | `FRQ-11.05`<br>`FRQ-11.06`<br>`FRQ-11.07`<br>`FRQ-11.09`<br>`FRQ-11.14`<br>`FRQ-11.15`<br>`FRQ-11.20` | `BR-NOTIFY-04` | `bookings`<br>`notifications`<br>`clients`<br>`contact_channels`<br>`channel_types` |
 
 ## 2. Трассировка нефункциональных требований
